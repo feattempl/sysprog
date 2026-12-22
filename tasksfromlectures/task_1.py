@@ -13,7 +13,7 @@ def f(n: str) -> str:
         high_ok = is_palindrome(high)
 
         if low_ok and high_ok:
-            return str(low)          # берём меньшее
+            return str(low) # берём меньшее
         if low_ok:
             return str(low)
         if high_ok:

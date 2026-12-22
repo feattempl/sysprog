@@ -9,7 +9,7 @@ class ThreeLinkArm:
     def __init__(self, l1=1.0, l2=0.8, l3=0.6):
         self.l = np.array([l1, l2, l3], dtype=float)
 
-    # ---------- Прямая кинематика ----------
+    # Прямая кинематика
     def forward_kinematics(self, q):
         """
         q = (theta1, theta2, theta3) — относительные углы в шарнирах, рад.
@@ -32,7 +32,7 @@ class ThreeLinkArm:
         pts[3] = pts[2] + [l[2]*np.cos(T3), l[2]*np.sin(T3)]
         return pts, np.array([x, y]), T3
 
-    # ---------- Матрица Якоби ----------
+    # Матрица Якоби
     def jacobian(self, q):
         """Якобиан положения схвата 2x3."""
         t1, t2, t3 = q
@@ -50,7 +50,7 @@ class ThreeLinkArm:
         ])
         return J
 
-    # ---------- Обратная кинематика (аналитическая) ----------
+    # Обратная кинематика (аналитическая)
     def inverse_kinematics(self, target, phi_des, elbow_up=True):
         """
         target = (x, y), phi_des — желаемая ориентация схвата.
@@ -86,18 +86,18 @@ class ThreeLinkArm:
         t3 = (t3 + np.pi) % (2 * np.pi) - np.pi
         return np.array([t1, t2, t3])
 
-    # ---------- Проверка сингулярностей ----------
+    # Проверка сингулярностей
     def manipulability(self, q):
         """sqrt(det(J J^T)) — мера близости к сингулярности."""
         J = self.jacobian(q)
         return np.sqrt(np.linalg.det(J @ J.T))
 
 
-# ===================== ДЕМОНСТРАЦИЯ =====================
+# Демо
 if __name__ == "__main__":
     arm = ThreeLinkArm(l1=1.0, l2=0.8, l3=0.6)
 
-    # --- Проверка прямой и обратной кинематики ---
+    # Проверка прямой и обратной кинематики
     q_test = np.array([0.4, 0.9, -0.6])
     pts, ee, phi = arm.forward_kinematics(q_test)
     print("Прямая кинематика:")
@@ -110,7 +110,7 @@ if __name__ == "__main__":
     print("  q_restored :", np.round(q_rev, 4))
     print("  ошибка:", np.linalg.norm(arm.forward_kinematics(q_rev)[1] - ee))
 
-    # --- Якобиан и манипулятивность ---
+    # Якобиан и манипулятивность
     J = arm.jacobian(q_test)
     print("\nЯкобиан:\n", np.round(J, 3))
     print("Манипулятивность:", round(arm.manipulability(q_test), 4))
